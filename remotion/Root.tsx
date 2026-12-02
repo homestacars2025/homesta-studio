@@ -5,6 +5,7 @@ import type { StudioProps } from './shared/types';
 import { S3_FindYourStayIn, S3_FRAMES } from './templates/S3_FindYourStayIn';
 import { S7_StayCard } from './templates/S7_StayCard';
 import { S1_NewListing } from './templates/S1_NewListing';
+import { S6_ThisOrThatPoll } from './templates/S6_ThisOrThatPoll';
 import { S2_CityEscape, S2_FRAMES } from './templates/S2_CityEscape';
 import sampleS2 from '../test/sample-s2.json';
 import { P1_StaySpotlight, P1_SLIDES } from './templates/P1_StaySpotlight';
@@ -28,6 +29,7 @@ import { AppAd } from './oneoffs/AppAd';
  */
 export const Root: React.FC = () => (
   <>
+    <Still id="S6-ThisOrThatPoll" component={S6_ThisOrThatPoll as React.FC<any>} width={1080} height={1920} defaultProps={sampleS2 as unknown as StudioProps} />
     <Still id="S1-NewListing" component={S1_NewListing as React.FC<any>} width={1080} height={1920} defaultProps={sampleS2 as unknown as StudioProps} />
     <Still id="S1-NewListing-Post" component={S1_NewListing as React.FC<any>} width={1080} height={1350} defaultProps={sampleS2 as unknown as StudioProps} />
     <Still id="X-AppAd" component={AppAd as React.FC<any>} width={1080} height={1350} defaultProps={sampleS2 as unknown as StudioProps} />
