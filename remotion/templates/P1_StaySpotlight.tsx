@@ -14,6 +14,7 @@ import {
 import type { StudioProps, UnitProps } from '../shared/types';
 import { HorizontalLogo, theme } from '../shared/brand';
 import { asset } from '../shared/assets';
+import { AppleMark, PlayMark } from '../shared/storeBadges';
 
 export const P1_SLIDES = 4;
 const W = 1080;
@@ -39,9 +40,22 @@ export const Bg: React.FC<{ src?: string; dim?: number }> = ({ src, dim = 0 }) =
   </AbsoluteFill>
 );
 
-export const Site: React.FC<{ t: ReturnType<typeof theme>; top?: number }> = ({ t, top = 1262 }) => (
-  <div style={{ position: 'absolute', top, left: 0, right: 0, textAlign: 'center', fontSize: 40, fontWeight: 500, color: '#fff', letterSpacing: -0.5, textShadow: '0 2px 14px rgba(0,0,0,0.35)' }}>
-    <span style={{ fontWeight: 700 }}>{t.site.replace(/\.com$/, '')}</span><span style={{ fontWeight: 300 }}>.com</span>
+const APP_ICON = 'https://djtpksherrayzxmunvkv.supabase.co/storage/v1/object/public/logos/stay_appicon_coral_on_white.png';
+
+/** footer, centred: "Download the" small + "Homesta app" · below: app icon next to the store marks (no domain) — same as S6/S7 */
+export const Site: React.FC<{ t: ReturnType<typeof theme>; p: StudioProps; top?: number }> = ({ p, top = 1188 }) => (
+  <div style={{ position: 'absolute', top, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 9, lineHeight: 1, textShadow: '0 2px 12px rgba(0,0,0,0.45)' }}>
+      <span style={{ fontSize: 22, fontWeight: 400, color: 'rgba(255,255,255,0.9)' }}>Download the</span>
+      <span style={{ fontSize: 32, fontWeight: 600, color: '#fff' }}>Homesta app</span>
+    </div>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+      <Img src={((p.params as any)?.app_icon as string) || APP_ICON} style={{ width: 72, height: 72, borderRadius: 17, boxShadow: '0 6px 18px rgba(0,0,0,0.3)' }} />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16, height: 56, padding: '0 22px', borderRadius: 999, background: '#fff', boxShadow: '0 4px 14px rgba(0,0,0,0.2)' }}>
+        <AppleMark size={28} />
+        <PlayMark size={26} />
+      </div>
+    </div>
   </div>
 );
 
@@ -90,7 +104,7 @@ const Cover: React.FC<{ p: StudioProps; units: UnitProps[]; bg?: string }> = ({ 
           </div>
         </div>
       </div>
-      <Site t={t} />
+      <Site t={t} p={p} />
     </AbsoluteFill>
   );
 };
@@ -203,7 +217,7 @@ const StaySlide: React.FC<{ p: StudioProps; u: UnitProps; i: number; n: number }
       <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.28) 100%)' }} />
       <Logo p={p} top={170} />
       <StayPanel u={u} t={t} left={96} top={440} />
-      <Site t={t} />
+      <Site t={t} p={p} />
     </AbsoluteFill>
   );
 };
