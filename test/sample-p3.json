@@ -1,0 +1,187 @@
+{
+ "brand": {
+  "key": "stay",
+  "name": "Homesta Stay",
+  "version": 1,
+  "site": "homestastay.com",
+  "handle": "@homestastay",
+  "default_cta": "Explore stays",
+  "colors": {
+   "primary": "#E52851",
+   "secondary": "#0E0E10",
+   "tertiary": "#FAFAF7",
+   "mute": "#8C8881",
+   "rule": "#E2DED4",
+   "red_ink": "#8C0E2A",
+   "paper_warm": "#F2EEE6",
+   "white": "#FFFFFF"
+  },
+  "fonts": {
+   "primary": {
+    "family": "Geist Sans"
+   },
+   "secondary": {
+    "family": "Inter"
+   },
+   "display": {
+    "family": "Playfair Display",
+    "style": "italic"
+   }
+  },
+  "logos": {
+   "icon": "https://djtpksherrayzxmunvkv.supabase.co/storage/v1/object/public/brand-assets/stay/icon.png",
+   "wordmark": "https://djtpksherrayzxmunvkv.supabase.co/storage/v1/object/public/brand-assets/stay/wordmark.png",
+   "logo_stacked": "https://djtpksherrayzxmunvkv.supabase.co/storage/v1/object/public/brand-assets/stay/logo-stacked.png",
+   "wordmark_light": "https://djtpksherrayzxmunvkv.supabase.co/storage/v1/object/public/brand-assets/stay/wordmark-light.png",
+   "logo_horizontal": "https://djtpksherrayzxmunvkv.supabase.co/storage/v1/object/public/brand-assets/stay/logo-horizontal.png",
+   "logo_stacked_light": "https://djtpksherrayzxmunvkv.supabase.co/storage/v1/object/public/brand-assets/stay/logo-stacked-light.png",
+   "logo_horizontal_light": "https://djtpksherrayzxmunvkv.supabase.co/storage/v1/object/public/brand-assets/stay/logo-horizontal-light.png"
+  },
+  "icon_svg": {
+   "path": "M341.5 752 V525 A198 198 0 0 1 737.5 525 V752",
+   "viewbox": "307 292 466 496",
+   "stroke": 69.5
+  },
+  "radius": {
+   "card": 34,
+   "chip": 30,
+   "photo": 24,
+   "button": 999
+  }
+ },
+ "logoReady": false,
+ "template": "P3",
+ "render_id": null,
+ "cta": null,
+ "params": {
+  "month": "December",
+  "year": 2026,
+  "month_index": 11,
+  "city": "İstanbul",
+  "subtitle": "Your month, sorted",
+  "categories": [
+   {
+    "letter": "A",
+    "label": "Live music",
+    "short": "Live music",
+    "title": "Concert nights",
+    "photo": "https://cdn.jsdelivr.net/gh/homestacars2025/homesta-studio@main/public/examples/P3-photo-A.jpg",
+    "icon": "headphones",
+    "days": [
+     7,
+     10,
+     20,
+     30
+    ],
+    "rows": [
+     {
+      "date": "7 Dec",
+      "name": "Teoman",
+      "sub": "Zorlu PSM"
+     },
+     {
+      "date": "10 Dec",
+      "name": "Saint Levant",
+      "sub": "Volkswagen Arena"
+     },
+     {
+      "date": "20 Dec",
+      "name": "Duman",
+      "sub": "Volkswagen Arena"
+     },
+     {
+      "date": "30 Dec",
+      "name": "Nancy Ajram",
+      "sub": "Ora Arena"
+     }
+    ]
+   },
+   {
+    "letter": "B",
+    "label": "Sports",
+    "short": "Sports",
+    "title": "Big match nights",
+    "photo": "https://cdn.jsdelivr.net/gh/homestacars2025/homesta-studio@main/public/examples/P3-photo-B.jpg",
+    "days": [
+     13,
+     20
+    ],
+    "rows": [
+     {
+      "date": "10 Dec",
+      "name": "Fenerbahçe v Anadolu Efes",
+      "sub": "Basketball derby · EuroLeague · Ülker Sports Arena"
+     },
+     {
+      "date": "13 Dec",
+      "name": "Fenerbahçe v Trabzonspor",
+      "sub": "Football derby · Chobani Stadium · 19:00"
+     },
+     {
+      "date": "20 Dec",
+      "name": "Galatasaray v Alanyaspor",
+      "sub": "Football · RAMS Park"
+     }
+    ]
+   },
+   {
+    "letter": "C",
+    "label": "Winter village",
+    "short": "Winter village",
+    "title": "Skate by the sea",
+    "photo": "https://cdn.jsdelivr.net/gh/homestacars2025/homesta-studio@main/public/examples/P3-photo-C.jpg",
+    "icon": "gift-box",
+    "days": [
+     11
+    ],
+    "dot": "green",
+    "rows": [
+     {
+      "date": "11–27 Dec",
+      "name": "İstanbul Wonder Village",
+      "sub": "Ataköy Marina"
+     }
+    ],
+    "note": "Ice skating, rides, concerts and food"
+   },
+   {
+    "letter": "D",
+    "label": "Books",
+    "short": "Book fair",
+    "title": "Book fair days",
+    "photo": "https://cdn.jsdelivr.net/gh/homestacars2025/homesta-studio@main/public/examples/P3-photo-D.jpg",
+    "icon": "notebook-pen",
+    "days": [
+     12
+    ],
+    "rows": [
+     {
+      "date": "12–20 Dec",
+      "name": "43rd Istanbul Book Fair",
+      "sub": "TÜYAP"
+     }
+    ]
+   },
+   {
+    "letter": "E",
+    "label": "New Year's Eve",
+    "short": "New Year's Eve",
+    "title": "Midnight on the Bosphorus",
+    "photo": "https://cdn.jsdelivr.net/gh/homestacars2025/homesta-studio@main/public/examples/P3-photo-E.jpg",
+    "icon": "party-popper",
+    "days": [
+     31
+    ],
+    "rows": [
+     {
+      "date": "31 Dec",
+      "name": "Fireworks over the Bosphorus",
+      "sub": "at midnight"
+     }
+    ],
+    "note": "Free celebrations in Taksim & Kadıköy"
+   }
+  ],
+  "icon_base": null
+ }
+}

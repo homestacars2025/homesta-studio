@@ -13,6 +13,7 @@ import { S3_FindYourStayIn, S3_FRAMES } from './templates/S3_FindYourStayIn';
 import { S7_StayCard } from './templates/S7_StayCard';
 import { S1_NewListing } from './templates/S1_NewListing';
 import { S6_ThisOrThatPoll } from './templates/S6_ThisOrThatPoll';
+import { P3_ThisMonth, P3_SLIDES_DEFAULT } from './templates/P3_ThisMonth';
 import { P1_StaySpotlight, P1_SLIDES } from './templates/P1_StaySpotlight';
 import { P2_StaysMap } from './templates/P2_StaysMap';
 export { setAssetBase } from './shared/assets';
@@ -40,6 +41,7 @@ export const TEMPLATES: Record<string, TemplateDef> = {
   S1_NewListing: { component: S1_NewListing as React.FC<any>, kind: 'image', width: 1080, height: 1920, fps: 30, durationInFrames: 1 },
   S1_NewListing_Post: { component: S1_NewListing as React.FC<any>, kind: 'image', width: 1080, height: 1350, fps: 30, durationInFrames: 1 },
   S6_ThisOrThatPoll: { component: S6_ThisOrThatPoll as React.FC<any>, kind: 'image', width: 1080, height: 1920, fps: 30, durationInFrames: 1 },
+  P3_ThisMonth: { component: P3_ThisMonth as React.FC<any>, kind: 'image', width: 1080, height: 1350, fps: 30, durationInFrames: 1, slides: P3_SLIDES_DEFAULT },
   S7_StayCard: { component: S7_StayCard as React.FC<any>, kind: 'image', width: 1080, height: 1920, fps: 30, durationInFrames: 1 },
 };
 
