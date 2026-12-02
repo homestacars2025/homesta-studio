@@ -1,14 +1,23 @@
 /**
  * S7 · Stay Card  (story, 9:16 image)
- * Target: unit. Data: 4 photos (hero + 3), name, type, district, specs, top amenities, price, link.
+ * Target: unit. Data: 4 photos (hero + 3), name, type, district, specs, top amenities (library icons). No price.
+ * Footer: Download the Homesta app + app icon + store marks (2 Dec 2026).
  * Layout keeps all key content inside the Instagram / TikTok story safe area (y 250 → 1580).
  */
 import React from 'react';
 import { AbsoluteFill, Img } from 'remotion';
-import { Bath, BedDouble, DoorOpen, Users } from 'lucide-react';
 import type { StudioProps } from '../shared/types';
-import { HorizontalLogo, pickAmenities, theme } from '../shared/brand';
+import { HorizontalLogo, theme } from '../shared/brand';
 import { BrandBackground } from '../shared/background';
+import { libIcon, pickLibraryAmenities } from '../shared/libraryIcons';
+import { AppleMark, PlayMark } from '../shared/storeBadges';
+
+const TYPE_ICON: Record<string, string> = {
+  apartment: 'studio-room', hotel: 'hotel-building', resort: 'palm-sun-lounger', aparthotel: 'apartment-hotel',
+  villa: 'white-villa', cabin: 'a-frame-cabin', bungalow: 'cottage', cottage: 'cottage', suite: 'suite-room', room: 'bedroom-room', studio: 'studio-room',
+};
+
+const APP_ICON = 'https://djtpksherrayzxmunvkv.supabase.co/storage/v1/object/public/logos/stay_appicon_coral_on_white.png';
 
 const M = 48;          // side margin
 const GAP = 18;        // gap between photos
@@ -31,17 +40,17 @@ export const S7_StayCard: React.FC<StudioProps> = (p) => {
 
   const s = u.specs ?? {};
   const specs = [
-    s.guests ? { icon: Users, n: s.guests, l: s.guests === 1 ? 'Guest' : 'Guests' } : null,
-    s.bedrooms ? { icon: DoorOpen, n: s.bedrooms, l: s.bedrooms === 1 ? 'Bedroom' : 'Bedrooms' } : null,
-    s.beds ? { icon: BedDouble, n: s.beds, l: s.beds === 1 ? 'Bed' : 'Beds' } : null,
-    s.baths ? { icon: Bath, n: s.baths, l: Number(s.baths) === 1 ? 'Bath' : 'Baths' } : null,
-  ].filter(Boolean) as { icon: React.FC<any>; n: number | string; l: string }[];
-  const amen = pickAmenities(u.amenities, 6 - specs.length);
+    s.guests ? { icon: 'two-people', n: s.guests, l: s.guests === 1 ? 'Guest' : 'Guests' } : null,
+    s.bedrooms ? { icon: 'bedroom-room', n: s.bedrooms, l: s.bedrooms === 1 ? 'Bedroom' : 'Bedrooms' } : null,
+    s.beds ? { icon: 'double-bed', n: s.beds, l: s.beds === 1 ? 'Bed' : 'Beds' } : null,
+    s.baths ? { icon: 'bathtub', n: s.baths, l: Number(s.baths) === 1 ? 'Bath' : 'Baths' } : null,
+  ].filter(Boolean) as { icon: string; n: number | string; l: string }[];
+  const amen = pickLibraryAmenities(u.amenities, 6 - specs.length);
+  const iconBase = (p.params as any)?.icon_base as string | undefined;
 
   const name = u.name || u.title;
   const nameSize = name.length > 22 ? 64 : name.length > 16 ? 74 : 86;
   const typeLine = [s.bedrooms ? `${s.bedrooms}-Bedroom` : null, u.type].filter(Boolean).join(' ');
-  const price = u.price_from_usd ? `$${Math.round(u.price_from_usd)}` : null;
 
   return (
     <AbsoluteFill style={{ fontFamily: t.sans, color: '#FFFFFF' }}>
@@ -52,8 +61,8 @@ export const S7_StayCard: React.FC<StudioProps> = (p) => {
         <HorizontalLogo b={p.brand} height={54} logoReady={p.logoReady} light />
       </div>
 
-      {/* mosaic: arch-topped hero + two side photos */}
-      <Photo src={ph[0]} w={HERO_W} h={H} radius={`${HERO_W / 2}px ${HERO_W / 2}px 40px 40px`} style={{ left: M, top: TOP }} />
+      {/* mosaic: rounded hero + three side photos */}
+      <Photo src={ph[0]} w={HERO_W} h={H} radius="40px" style={{ left: M, top: TOP }} />
       <Photo src={ph[1] ?? ph[0]} w={sideW} h={sideH} radius="40px 40px 40px 40px" style={{ left: M + HERO_W + GAP, top: TOP }} />
       <Photo src={ph[2] ?? ph[1] ?? ph[0]} w={sideW} h={sideH} radius="40px" style={{ left: M + HERO_W + GAP, top: TOP + sideH + GAP }} />
       <Photo src={ph[3] ?? ph[2] ?? ph[0]} w={sideW} h={sideH} radius="40px" style={{ left: M + HERO_W + GAP, top: TOP + (sideH + GAP) * 2 }} />
@@ -70,60 +79,53 @@ export const S7_StayCard: React.FC<StudioProps> = (p) => {
 
       {/* name + type */}
       <div style={{ position: 'absolute', top: TOP + H + 34, left: M, right: M, textAlign: 'center' }}>
-        <div style={{ fontFamily: t.display, fontStyle: 'italic', fontWeight: 700, fontSize: nameSize, lineHeight: 1.08, letterSpacing: -1 }}>
+        <div style={{ fontWeight: 600, fontSize: Math.round(nameSize * 0.82), lineHeight: 1.08, letterSpacing: -1.5 }}>
           {name}
         </div>
-        <div style={{ marginTop: 10, fontSize: 26, fontWeight: 500, letterSpacing: 6, textTransform: 'uppercase', color: 'rgba(255,255,255,0.78)' }}>
-          {typeLine}
+      </div>
+
+      {/* unit type, above the tiles: library icon + type */}
+      <div style={{ position: 'absolute', top: 1306, left: 0, right: 0, display: 'flex', justifyContent: 'center' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 26px 6px 10px', borderRadius: 999, background: '#fff', boxShadow: '0 8px 20px rgba(60,0,15,0.25)' }}>
+          <Img src={libIcon(TYPE_ICON[(u.type ?? '').toLowerCase()] ?? 'studio-room', iconBase)} style={{ width: 58, height: 58, objectFit: 'contain' }} />
+          <span style={{ fontSize: 28, fontWeight: 700, color: t.ink }}>{typeLine}</span>
         </div>
       </div>
 
       {/* specs + amenities row */}
-      <div style={{ position: 'absolute', top: 1404, left: M, right: M, display: 'flex', justifyContent: 'center', gap: 14 }}>
+      <div style={{ position: 'absolute', top: 1410, left: M, right: M, display: 'flex', justifyContent: 'center', gap: 14 }}>
         {specs.map((x, i) => {
-          const I = x.icon;
           return (
             <div key={'s' + i} style={tile(t)}>
-              <I size={38} color={t.primary} strokeWidth={1.8} />
+              <Img src={libIcon(x.icon, iconBase)} style={{ width: 54, height: 54, objectFit: 'contain' }} />
               <div style={{ fontSize: 30, fontWeight: 700, lineHeight: 1, color: t.ink }}>{x.n}</div>
               <div style={{ fontSize: 19, fontWeight: 500, color: t.mute }}>{x.l}</div>
             </div>
           );
         })}
         {amen.map((a) => {
-          const I = a.icon;
           return (
             <div key={a.key} style={tile(t)}>
-              <I size={38} color={t.primary} strokeWidth={1.8} />
-              <div style={{ fontSize: 30, fontWeight: 700, lineHeight: 1, color: t.primary }}>✓</div>
-              <div style={{ fontSize: a.label.length > 9 ? 14 : 17, fontWeight: 500, color: t.mute }}>{a.label}</div>
+              <Img src={libIcon(a.icon, iconBase)} style={{ width: 62, height: 62, objectFit: 'contain' }} />
+              <div style={{ fontSize: a.label.length > 9 ? 16 : 19, fontWeight: 600, color: t.ink, marginTop: 4 }}>{a.label}</div>
             </div>
           );
         })}
       </div>
 
-      {/* price + link bar */}
-      <div style={{
-        position: 'absolute', top: 1580, left: M + 20, right: M + 20, height: 104, borderRadius: 999, background: t.ink, color: '#fff',
-        display: 'flex', alignItems: 'center', padding: '0 14px 0 40px', boxShadow: '0 18px 44px rgba(60,0,15,0.4)',
-      }}>
-        {price ? (
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-            <span style={{ fontSize: 22, color: 'rgba(255,255,255,0.6)', fontWeight: 500 }}>From</span>
-            <span style={{ fontSize: 46, fontWeight: 700 }}>{price}</span>
-            <span style={{ fontSize: 22, color: 'rgba(255,255,255,0.6)', fontWeight: 500 }}>/ night</span>
-          </div>
-        ) : <span style={{ fontSize: 34, fontWeight: 600 }}>Book your stay</span>}
-        <div style={{ flex: 1 }} />
-        <div style={{ height: 76, padding: '0 30px', borderRadius: 999, background: t.primary, display: 'flex', alignItems: 'center', gap: 12, fontSize: 30, fontWeight: 600 }}>
-          Book now
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      {/* footer, centred: "Download the" small + "Homesta app" · below: app icon next to the store marks (no price, no domain) */}
+      <div style={{ position: 'absolute', top: 1604, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, lineHeight: 1 }}>
+          <span style={{ fontSize: 22, fontWeight: 400, color: 'rgba(255,255,255,0.8)' }}>Download the</span>
+          <span style={{ fontSize: 32, fontWeight: 600, color: '#fff' }}>Homesta app</span>
         </div>
-      </div>
-
-      {/* site */}
-      <div style={{ position: 'absolute', top: 1716, left: 0, right: 0, textAlign: 'center', fontSize: 30, fontWeight: 500, letterSpacing: 1, color: 'rgba(255,255,255,0.75)' }}>
-        <span style={{ color: '#FFFFFF', fontWeight: 600 }}>{t.site.replace(/\.com$/, '')}</span>.com
+        <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+          <Img src={((p.params as any)?.app_icon as string) || APP_ICON} style={{ width: 76, height: 76, borderRadius: 18, boxShadow: '0 6px 18px rgba(60,0,15,0.3)' }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 18, height: 64, padding: '0 24px', borderRadius: 999, background: '#fff', boxShadow: '0 6px 18px rgba(60,0,15,0.25)' }}>
+            <AppleMark size={32} />
+            <PlayMark size={30} />
+          </div>
+        </div>
       </div>
     </AbsoluteFill>
   );
