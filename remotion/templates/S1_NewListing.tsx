@@ -9,6 +9,7 @@ import React from 'react';
 import { AbsoluteFill, Img, useVideoConfig } from 'remotion';
 import type { StudioProps } from '../shared/types';
 import { Arch, theme } from '../shared/brand';
+import { AMENITY_ICONS, libIcon } from '../shared/libraryIcons';
 
 /** "Forest World Sapanca - 1-B" → "Forest World Sapanca" (drops internal unit codes) */
 const cleanName = (s: string) => {
@@ -16,31 +17,6 @@ const cleanName = (s: string) => {
   if (t === t.toUpperCase()) t = t.toLowerCase().replace(/\b\p{L}/gu, (c) => c.toUpperCase());
   return t;
 };
-
-/** official 3D icon library (bucket brand-assets/icons) */
-const ICON_BASE = 'https://djtpksherrayzxmunvkv.supabase.co/storage/v1/object/public/brand-assets/icons';
-
-/** amenity key → library icon + short label, in the order we prefer to show them */
-const AMENITY_ICONS: [string, string, string][] = [
-  ['pool', 'swimming-pool', 'Pool'],
-  ['sea_view', 'sea-view-window', 'Sea view'],
-  ['wifi', 'wifi-router', 'Wi-Fi'],
-  ['kitchen', 'cooking-pot', 'Kitchen'],
-  ['air_conditioning', 'air-conditioner', 'A/C'],
-  ['parking', 'parking-sign', 'Parking'],
-  ['bbq', 'barbecue-grill', 'BBQ'],
-  ['washing_machine', 'washing-machine', 'Washer'],
-  ['heating', 'radiator', 'Heating'],
-  ['balcony', 'balcony', 'Balcony'],
-  ['gym', 'dumbbell', 'Gym'],
-  ['tv', 'television', 'TV'],
-  ['elevator', 'elevator', 'Elevator'],
-  ['dishwasher', 'dishwasher', 'Dishwasher'],
-  ['self_check_in', 'keypad-door-lock', 'Self check-in'],
-  ['hot_water', 'water-heater', 'Hot water'],
-  ['hair_dryer', 'hair-dryer', 'Hair dryer'],
-  ['iron', 'steam-iron', 'Iron'],
-];
 
 /** the Homesta arch as an SVG path: legs down to `bottom`, round top at `top` */
 const archPath = (cx: number, top: number, half: number, bottom: number) =>
@@ -69,8 +45,7 @@ export const S1_NewListing: React.FC<StudioProps> = (p) => {
   const photo = u.photos[0]?.url;
   const amen = AMENITY_ICONS.filter(([k]) => (u.amenities ?? []).includes(k));
   const chipText = ((p.params as any)?.chip as string) || 'Just joined';
-  const iconBase = ((p.params as any)?.icon_base as string) || ICON_BASE;
-  const icon = (n: string) => `${iconBase}/${n}.png`;
+  const icon = (n: string) => libIcon(n, (p.params as any)?.icon_base);
 
   // geometry (narrow portrait card, white panel overlaps the photo with one big rounded corner)
   const CARD_W = story ? 620 : 520;

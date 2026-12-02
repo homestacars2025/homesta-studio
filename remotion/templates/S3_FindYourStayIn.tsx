@@ -6,7 +6,8 @@ import React from 'react';
 import { AbsoluteFill, Easing, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { asset } from '../shared/assets';
 import type { StudioProps } from '../shared/types';
-import { StackedLogo, pickAmenities, plural, theme } from '../shared/brand';
+import { StackedLogo, plural, theme } from '../shared/brand';
+import { libIcon, pickLibraryAmenities } from '../shared/libraryIcons';
 
 export const S3_FRAMES = 300; // 10s
 
@@ -91,7 +92,8 @@ export const S3_FindYourStayIn: React.FC<StudioProps> = (p) => {
 
   const baseCta = (p.cta ?? p.brand.default_cta ?? 'Explore stays').trim();
   const cta = / in /i.test(baseCta) ? baseCta : `${baseCta} in ${districtName}`;
-  const amen = pickAmenities(u.amenities, 6);
+  const amen = pickLibraryAmenities(u.amenities, 6);
+  const iconBase = (p.params as any)?.icon_base as string | undefined;
   // optional short path shown after the domain, e.g. '/stays/kardes-4'
   const link = typeof (p.params as any)?.link === 'string' ? ((p.params as any).link as string).replace(/^https?:\/\/[^/]+/, '') : '';
   // optional copy override from the calendar, e.g. ['2 bedrooms', 'up to 6 guests', 'pay on arrival']
@@ -164,15 +166,14 @@ export const S3_FindYourStayIn: React.FC<StudioProps> = (p) => {
       <div style={{ position: 'absolute', top: 1346, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 18 }}>
         {amen.map((a, i) => {
           const s = spring({ frame: f - 46 - i * 3, fps, config: { damping: 13, stiffness: 160 } });
-          const Icon = a.icon;
           return (
             <div key={a.key} style={{
               width: 132, height: 112, borderRadius: 28, background: '#FFFFFF', border: `2px solid ${t.rule}`,
-              display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8,
+              display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4,
               transform: `translateY(${(1 - s) * 30}px) scale(${0.7 + 0.3 * s})`, opacity: Math.min(1, s * 1.5),
               boxShadow: '0 8px 22px rgba(14,14,16,0.06)',
             }}>
-              <Icon size={44} color={t.primary} strokeWidth={1.8} />
+              <Img src={libIcon(a.icon, iconBase)} style={{ width: 58, height: 58, objectFit: 'contain' }} />
               <div style={{ fontSize: a.label.length > 9 ? 17 : 22, fontWeight: 500 }}>{a.label}</div>
             </div>
           );
