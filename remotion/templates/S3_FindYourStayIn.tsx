@@ -92,6 +92,8 @@ export const S3_FindYourStayIn: React.FC<StudioProps> = (p) => {
   const baseCta = (p.cta ?? p.brand.default_cta ?? 'Explore stays').trim();
   const cta = / in /i.test(baseCta) ? baseCta : `${baseCta} in ${districtName}`;
   const amen = pickAmenities(u.amenities, 6);
+  // optional copy override from the calendar, e.g. ['2 bedrooms', 'up to 6 guests', 'pay on arrival']
+  const customFacts = Array.isArray((p.params as any)?.facts) ? ((p.params as any).facts as string[]).filter(Boolean) : null;
 
   const logo = reveal(f, 0, 18);
   const eyebrow = reveal(f, 4, 16);
@@ -142,9 +144,18 @@ export const S3_FindYourStayIn: React.FC<StudioProps> = (p) => {
 
       {/* facts */}
       <div style={{ position: 'absolute', top: 1290, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 22, fontSize: 30, fontWeight: 500, opacity: facts, transform: `translateY(${(1 - facts) * 16}px)` }}>
-        {u.specs.guests ? <span>{plural(u.specs.guests, 'guest', 'guests')}</span> : null}
-        {u.specs.bedrooms ? <><span style={{ color: t.primary }}>•</span><span>{plural(u.specs.bedrooms, 'bedroom', 'bedrooms')}</span></> : null}
-        {u.specs.baths ? <><span style={{ color: t.primary }}>•</span><span>{plural(u.specs.baths, 'bath', 'baths')}</span></> : null}
+        {customFacts
+          ? customFacts.map((x, i) => (
+              <React.Fragment key={i}>
+                {i > 0 ? <span style={{ color: t.primary }}>•</span> : null}
+                <span>{x}</span>
+              </React.Fragment>
+            ))
+          : <>
+              {u.specs.guests ? <span>{plural(u.specs.guests, 'guest', 'guests')}</span> : null}
+              {u.specs.bedrooms ? <><span style={{ color: t.primary }}>•</span><span>{plural(u.specs.bedrooms, 'bedroom', 'bedrooms')}</span></> : null}
+              {u.specs.baths ? <><span style={{ color: t.primary }}>•</span><span>{plural(u.specs.baths, 'bath', 'baths')}</span></> : null}
+            </>}
       </div>
 
       {/* amenities */}
