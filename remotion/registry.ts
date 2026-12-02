@@ -11,6 +11,7 @@ import { S6_ThisOrThat, S6_FRAMES } from './templates/S6_ThisOrThat';
 import { S4_InsideTheStay, S4_FRAMES } from './templates/S4_InsideTheStay';
 import { S3_FindYourStayIn, S3_FRAMES } from './templates/S3_FindYourStayIn';
 import { S7_StayCard } from './templates/S7_StayCard';
+import { S1_NewListing } from './templates/S1_NewListing';
 import { P1_StaySpotlight, P1_SLIDES } from './templates/P1_StaySpotlight';
 import { P2_StaysMap } from './templates/P2_StaysMap';
 export { setAssetBase } from './shared/assets';
@@ -35,6 +36,8 @@ export const TEMPLATES: Record<string, TemplateDef> = {
   S3_FindYourStayIn: { component: S3_FindYourStayIn as React.FC<any>, kind: 'video', width: 1080, height: 1920, fps: 30, durationInFrames: S3_FRAMES },
   P2_StaysMap: { component: P2_StaysMap as React.FC<any>, kind: 'image', width: 1080, height: 1350, fps: 30, durationInFrames: 1 },
   P1_StaySpotlight: { component: P1_StaySpotlight as React.FC<any>, kind: 'image', width: 1080, height: 1350, fps: 30, durationInFrames: 1, slides: P1_SLIDES },
+  S1_NewListing: { component: S1_NewListing as React.FC<any>, kind: 'image', width: 1080, height: 1920, fps: 30, durationInFrames: 1 },
+  S1_NewListing_Post: { component: S1_NewListing as React.FC<any>, kind: 'image', width: 1080, height: 1350, fps: 30, durationInFrames: 1 },
   S7_StayCard: { component: S7_StayCard as React.FC<any>, kind: 'image', width: 1080, height: 1920, fps: 30, durationInFrames: 1 },
 };
 

@@ -92,6 +92,8 @@ export const S3_FindYourStayIn: React.FC<StudioProps> = (p) => {
   const baseCta = (p.cta ?? p.brand.default_cta ?? 'Explore stays').trim();
   const cta = / in /i.test(baseCta) ? baseCta : `${baseCta} in ${districtName}`;
   const amen = pickAmenities(u.amenities, 6);
+  // optional short path shown after the domain, e.g. '/stays/kardes-4'
+  const link = typeof (p.params as any)?.link === 'string' ? ((p.params as any).link as string).replace(/^https?:\/\/[^/]+/, '') : '';
   // optional copy override from the calendar, e.g. ['2 bedrooms', 'up to 6 guests', 'pay on arrival']
   const customFacts = Array.isArray((p.params as any)?.facts) ? ((p.params as any).facts as string[]).filter(Boolean) : null;
 
@@ -197,7 +199,9 @@ export const S3_FindYourStayIn: React.FC<StudioProps> = (p) => {
 
       {/* site */}
       <div style={{ position: 'absolute', top: 1608, left: 0, right: 0, textAlign: 'center', fontSize: 28, fontWeight: 500, color: t.mute, letterSpacing: 1, opacity: reveal(f, 70, 16) }}>
-        <span style={{ color: t.ink, fontWeight: 600 }}>{t.site.replace(/\.com$/, '')}</span>.com
+        {link
+          ? <><span style={{ color: t.ink, fontWeight: 600 }}>{t.site.replace(/\.com$/, '')}</span><span style={{ fontWeight: 300 }}>.com{link}</span></>
+          : <><span style={{ color: t.ink, fontWeight: 600 }}>{t.site.replace(/\.com$/, '')}</span><span style={{ fontWeight: 300 }}>.com</span></>}
       </div>
     </AbsoluteFill>
   );
