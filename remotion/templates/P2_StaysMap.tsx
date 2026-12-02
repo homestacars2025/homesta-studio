@@ -11,7 +11,10 @@ import type { StudioProps, UnitProps } from '../shared/types';
 import { HorizontalLogo, theme } from '../shared/brand';
 import { asset } from '../shared/assets';
 import { AppIcon, PhoneMockup, phoneScreen } from '../shared/device';
-import { AppStoreBadge, GooglePlayBadge } from '../shared/storeBadges';
+import { AppStoreBadge, AppleMark, GooglePlayBadge, PlayMark } from '../shared/storeBadges';
+
+const APP_ICON = 'https://djtpksherrayzxmunvkv.supabase.co/storage/v1/object/public/logos/stay_appicon_coral_on_white.png';
+import { libIcon } from '../shared/libraryIcons';
 
 const WATER = '#AACDEC';
 const MONO = '"JetBrains Mono", "SFMono-Regular", Menlo, monospace';
@@ -34,6 +37,45 @@ const niceName = (s: string) => {
   t = t.split(/\s[–-]\s|\s\|\s/)[0];
   return t.length > 40 ? t.slice(0, 39).replace(/\s+\S*$/, '') + '…' : t;
 };
+
+/** Poster map v2 (2 Dec 2026): warm Apple-Maps style, every card and pin verified ON LAND by pixel sampling. */
+type PosterMap = {
+  image: string;
+  /** district anchors (pin tip), all verified on land; a stay is pinned at its own district */
+  labels: [string, number, number][];
+  landmarks: { icon: string; x: number; y: number; w: number }[];
+};
+export const POSTER_MAPS: Record<string, PosterMap> = {
+  istanbul: {
+    image: 'maps/istanbul-poster.jpg',
+    labels: [['Kağıthane', 298, 529], ['Şişli', 516, 557], ['Beşiktaş', 699, 672], ['Beyoğlu', 424, 816], ['Üsküdar', 970, 913], ['Fatih', 208, 1063], ['Kadıköy', 960, 1200]],
+    landmarks: [
+      { icon: 'mosque', x: 390, y: 1063, w: 96 },            // Sultanahmet
+      { icon: 'waterfront-palace', x: 815, y: 557, w: 90 },  // Dolmabahçe
+    ],
+  },
+};
+
+/** Airbnb-style photo pin: round photo with a tip on the district, price pill under it */
+const PhotoPin: React.FC<{ u: UnitProps; x: number; y: number; t: ReturnType<typeof theme> }> = ({ u, x, y, t }) => {
+  const R = 68;
+  return (
+    <>
+      <div style={{ position: 'absolute', left: x - R, top: y - 100 - R, width: R * 2, height: R * 2, borderRadius: 999, overflow: 'hidden', border: '6px solid #fff', boxShadow: '0 14px 28px rgba(60,40,30,0.28)', background: '#eee' }}>
+        <Img src={u.photos[0]?.url} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+      </div>
+      <div style={{ position: 'absolute', left: x - 11, top: y - 32, width: 22, height: 22, background: '#fff', transform: 'rotate(45deg)', borderRadius: 4, boxShadow: '4px 4px 8px rgba(60,40,30,0.12)' }} />
+      <div style={{ position: 'absolute', left: x - 7, top: y - 7, width: 14, height: 14, borderRadius: 99, background: t.primary, border: '3px solid #fff' }} />
+      <div style={{ position: 'absolute', left: x - 110, top: y + 14, width: 220, display: 'flex', justifyContent: 'center' }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 5, padding: '6px 14px', borderRadius: 999, background: '#fff', boxShadow: '0 6px 16px rgba(60,40,30,0.2)', whiteSpace: 'nowrap' }}>
+          <span style={{ fontSize: 17, fontWeight: 600, color: t.ink }}>{u.district}</span>
+          {u.price_from_usd ? <span style={{ fontSize: 17, color: t.mute }}>· <b style={{ color: t.primary, fontWeight: 700 }}>${Math.round(u.price_from_usd)}</b></span> : null}
+        </div>
+      </div>
+    </>
+  );
+};
+const LAND = '#F3EEE6';
 
 /** designed card slots (top-left), staggered left / right */
 const SLOTS: [number, number][] = [
@@ -71,18 +113,18 @@ const Card: React.FC<{ u: UnitProps; x: number; y: number; t: ReturnType<typeof 
       <Img src={u.photos[0]?.url} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
     </div>
     <div style={{ minWidth: 0, flex: 1 }}>
-      <div style={{ fontSize: 25, fontWeight: 600, lineHeight: 1.18, letterSpacing: -0.3, color: t.ink, maxHeight: 60, overflow: 'hidden' }}>{niceName(u.name || u.title)}</div>
-      <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 10, fontSize: 20, color: '#6B6F76' }}>
-        <svg width={16} height={20} viewBox="0 0 16 20"><path d="M8 19s6.5-6.1 6.5-11A6.5 6.5 0 0 0 1.5 8c0 4.9 6.5 11 6.5 11z" fill="none" stroke="#6B6F76" strokeWidth={1.8} /><circle cx={8} cy={8} r={2.3} fill="#6B6F76" /></svg>
-        <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 150 }}>{u.district || city}</span>
-        <div style={{ flex: 1 }} />
-        {u.price_from_usd ? (
-          <span style={{ color: t.ink, whiteSpace: 'nowrap' }}>
-            <span style={{ fontSize: 24, fontWeight: 600 }}>${Math.round(u.price_from_usd)}</span>
-            <span style={{ fontSize: 17, color: '#8C8F96' }}> /night</span>
-          </span>
-        ) : null}
+      <div style={{ fontSize: 25, fontWeight: 600, lineHeight: 1.15, letterSpacing: -0.3, color: t.ink, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{niceName(u.name || u.title)}</div>
+      <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8, fontSize: 20, color: '#6B6F76' }}>
+        <svg width={16} height={20} viewBox="0 0 16 20" style={{ flexShrink: 0 }}><path d="M8 19s6.5-6.1 6.5-11A6.5 6.5 0 0 0 1.5 8c0 4.9 6.5 11 6.5 11z" fill="none" stroke="#6B6F76" strokeWidth={1.8} /><circle cx={8} cy={8} r={2.3} fill="#6B6F76" /></svg>
+        <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{u.district ? `${u.district}, ${u.city || city}` : (u.city || city)}</span>
       </div>
+      {u.price_from_usd ? (
+        <div style={{ marginTop: 8, color: t.ink, whiteSpace: 'nowrap' }}>
+          <span style={{ fontSize: 17, color: '#8C8F96' }}>from </span>
+          <span style={{ fontSize: 24, fontWeight: 600 }}>${Math.round(u.price_from_usd)}</span>
+          <span style={{ fontSize: 17, color: '#8C8F96' }}> /night</span>
+        </div>
+      ) : null}
     </div>
   </div>
 );
@@ -120,7 +162,7 @@ const PhoneLayout: React.FC<{ p: StudioProps; t: ReturnType<typeof theme>; city:
         <div style={{ fontSize: 22, fontWeight: 500, letterSpacing: 7, textTransform: 'uppercase', opacity: 0.88 }}>Find your stay on the map</div>
         <div style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 14 }}>
           <span style={{ fontFamily: t.display, fontStyle: 'italic', fontWeight: 700, fontSize: 132, letterSpacing: -3, lineHeight: 0.95 }}>{city}</span>
-          <Img src={asset('brand/3d/map-pin.png')} style={{ width: 118, marginTop: 6, filter: 'drop-shadow(0 10px 14px rgba(0,30,80,0.3))' }} />
+          <Img src={libIcon('map-with-pin', (p.params as any)?.icon_base)} style={{ width: 118, marginTop: 6, filter: 'drop-shadow(0 10px 14px rgba(0,30,80,0.3))' }} />
         </div>
         <div style={{ marginTop: 18, fontSize: 25, fontWeight: 300, letterSpacing: 0.2, opacity: 0.95 }}>Browse every neighbourhood in the Homesta app</div>
         <div style={{ marginTop: 26, display: 'flex', alignItems: 'center', gap: 12, textShadow: 'none' }}>
@@ -164,9 +206,59 @@ export const P2_StaysMap: React.FC<StudioProps> = (p) => {
   const t = theme(p.brand);
   const city = p.city?.name ?? p.units?.[0]?.city ?? '';
   const map = CITY_MAPS[slug(city)];
-  const units = (p.units ?? []).slice(0, 6);
+  // stays with a district first (the card shows "District, City")
+  const units = [...(p.units ?? [])].sort((a, b) => Number(!!b.district) - Number(!!a.district)).slice(0, 6);
   const minPrice = Math.min(...units.map((u) => u.price_from_usd ?? Infinity));
   if ((p.params?.layout as string) === 'phone') return <PhoneLayout p={p} t={t} city={city} units={units} />;
+
+  const pm = POSTER_MAPS[slug(city)];
+  if (pm) {
+    const ib = (p.params as any)?.icon_base as string | undefined;
+    // one stay per district, pinned at that district; stays without a known district are skipped
+    const anchor = (d?: string | null) => pm.labels.find(([n]) => d && n.toLocaleLowerCase('tr') === d.toLocaleLowerCase('tr'));
+    const seen = new Set<string>();
+    const pinned = (p.units ?? []).filter((u) => { const a = anchor(u.district); if (!a || seen.has(a[0])) return false; seen.add(a[0]); return true; }).slice(0, 6);
+    const pinAt = (x: number, y: number, pad = 0) => pinned.some((u) => { const [, ax, ay] = anchor(u.district)!; return x > ax - 100 - pad && x < ax + 100 + pad && y > ay - 175 - pad && y < ay + 60 + pad; });
+    return (
+      <AbsoluteFill style={{ background: '#9ECBEE', fontFamily: t.sans, color: t.ink }}>
+        <Img src={asset(pm.image)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+        <AbsoluteFill style={{ background: `linear-gradient(180deg, ${LAND} 0%, ${LAND} 14%, rgba(243,238,230,0.9) 24%, rgba(243,238,230,0) 38%)` }} />
+        {/* district names where no stay is pinned */}
+        {pm.labels.filter(([, x, y]) => !pinAt(x, y)).map(([l, x, y]) => (
+          <div key={l} style={{ position: 'absolute', left: x - 120, top: y - 13, width: 240, textAlign: 'center', fontSize: 19, fontWeight: 600, letterSpacing: 3.5, textTransform: 'uppercase', color: 'rgba(80,72,64,0.62)', textShadow: `0 0 6px ${LAND}, 0 0 6px ${LAND}` }}>{l}</div>
+        ))}
+        {pm.landmarks.filter((m) => !pinAt(m.x, m.y, 30)).map((m) => (
+          <Img key={m.icon} src={libIcon(m.icon, ib)} style={{ position: 'absolute', left: m.x - m.w / 2, top: m.y - m.w / 2, width: m.w, height: m.w, objectFit: 'contain', filter: 'drop-shadow(0 8px 10px rgba(60,50,40,0.22))' }} />
+        ))}
+        {pinned.map((u) => { const [, x, y] = anchor(u.district)!; return <PhotoPin key={u.id} u={u} x={x} y={y} t={t} />; })}
+
+        <div style={{ position: 'absolute', top: 52, left: 0, right: 0, display: 'flex', justifyContent: 'center' }}>
+          <HorizontalLogo b={p.brand} height={36} logoReady={p.logoReady} redArch />
+        </div>
+        <div style={{ position: 'absolute', top: 124, left: 60, right: 300 }}>
+          <div style={{ fontSize: 54, fontWeight: 700, letterSpacing: -2, lineHeight: 1 }}>Where to stay in</div>
+          <div style={{ fontFamily: t.display, fontStyle: 'italic', fontWeight: 700, fontSize: 104, letterSpacing: -2, lineHeight: 1.06 }}>{city}</div>
+        </div>
+        <Img src={libIcon('map-with-pin', ib)} style={{ position: 'absolute', top: 46, right: 40, width: 240, filter: 'drop-shadow(0 18px 24px rgba(60,50,40,0.2))' }} />
+
+
+        {/* footer: Download the Homesta app + app icon + store marks (same as P1) */}
+        <div style={{ position: 'absolute', top: 1176, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 9, lineHeight: 1 }}>
+            <span style={{ fontSize: 22, fontWeight: 400, color: '#2C4A66' }}>Download the</span>
+            <span style={{ fontSize: 32, fontWeight: 600, color: t.ink }}>Homesta app</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <Img src={((p.params as any)?.app_icon as string) || APP_ICON} style={{ width: 72, height: 72, borderRadius: 17, boxShadow: '0 6px 18px rgba(20,40,70,0.22)' }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16, height: 56, padding: '0 22px', borderRadius: 999, background: '#fff', boxShadow: '0 4px 14px rgba(20,40,70,0.18)' }}>
+              <AppleMark size={28} />
+              <PlayMark size={26} />
+            </div>
+          </div>
+        </div>
+      </AbsoluteFill>
+    );
+  }
 
   return (
     <AbsoluteFill style={{ background: WATER, fontFamily: t.sans, color: t.ink }}>
@@ -183,7 +275,7 @@ export const P2_StaysMap: React.FC<StudioProps> = (p) => {
         <div style={{ fontSize: 56, fontWeight: 700, letterSpacing: -2, lineHeight: 1 }}>Where to stay in</div>
         <div style={{ fontFamily: t.display, fontStyle: 'italic', fontWeight: 700, fontSize: 104, letterSpacing: -2, lineHeight: 1.06 }}>{city}</div>
       </div>
-      <Img src={asset('brand/3d/map-pin.png')} style={{ position: 'absolute', top: 70, right: 36, width: 250, filter: 'drop-shadow(0 18px 24px rgba(20,40,70,0.18))' }} />
+      <Img src={libIcon('map-with-pin', (p.params as any)?.icon_base)} style={{ position: 'absolute', top: 70, right: 36, width: 250, filter: 'drop-shadow(0 18px 24px rgba(20,40,70,0.18))' }} />
 
       {units.map((u, i) => <Pin key={`p${u.id}`} x={PINS[i][0]} y={PINS[i][1]} t={t} b={p.brand} />)}
       {units.map((u, i) => <Card key={u.id} u={u} x={SLOTS[i][0]} y={SLOTS[i][1] - 6} t={t} city={city} />)}
