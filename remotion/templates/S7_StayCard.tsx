@@ -48,8 +48,7 @@ export const S7_StayCard: React.FC<StudioProps> = (p) => {
   const amen = pickLibraryAmenities(u.amenities, 6 - specs.length);
   const iconBase = (p.params as any)?.icon_base as string | undefined;
 
-  const name = u.name || u.title;
-  const nameSize = name.length > 22 ? 64 : name.length > 16 ? 74 : 86;
+  const place = ((p.params as any)?.place as string | undefined) || u.city || u.district || '';
   const typeLine = [s.bedrooms ? `${s.bedrooms}-Bedroom` : null, u.type].filter(Boolean).join(' ');
 
   return (
@@ -67,25 +66,14 @@ export const S7_StayCard: React.FC<StudioProps> = (p) => {
       <Photo src={ph[2] ?? ph[1] ?? ph[0]} w={sideW} h={sideH} radius="40px" style={{ left: M + HERO_W + GAP, top: TOP + sideH + GAP }} />
       <Photo src={ph[3] ?? ph[2] ?? ph[0]} w={sideW} h={sideH} radius="40px" style={{ left: M + HERO_W + GAP, top: TOP + (sideH + GAP) * 2 }} />
 
-      {/* district tag on the hero */}
-      <div style={{
-        position: 'absolute', left: M + 28, top: TOP + H - 84, height: 58, padding: '0 26px', borderRadius: 999,
-        background: 'rgba(255,255,255,0.94)', color: t.ink, display: 'flex', alignItems: 'center', gap: 12, fontSize: 26, fontWeight: 600,
-        boxShadow: '0 8px 22px rgba(14,14,16,0.15)',
-      }}>
-        <span style={{ width: 12, height: 12, borderRadius: 99, background: t.primary }} />
-        {u.district}{u.city ? <span style={{ color: t.mute, fontWeight: 500 }}>· {u.city}</span> : null}
-      </div>
-
-      {/* name + type */}
-      <div style={{ position: 'absolute', top: TOP + H + 34, left: M, right: M, textAlign: 'center' }}>
-        <div style={{ fontWeight: 600, fontSize: Math.round(nameSize * 0.82), lineHeight: 1.08, letterSpacing: -1.5 }}>
-          {name}
-        </div>
+      {/* title: always "Stay in <City>" (Rajab, 5 Dec 2026); the unit name is never shown */}
+      <div style={{ position: 'absolute', top: TOP + H + 30, left: M, right: M, textAlign: 'center', lineHeight: 1 }}>
+        <span style={{ fontSize: 66, fontWeight: 300, letterSpacing: -1.5 }}>Stay in </span>
+        <span style={{ fontFamily: t.display, fontStyle: 'italic', fontWeight: 700, fontSize: 84, letterSpacing: -1 }}>{place}</span>
       </div>
 
       {/* unit type, above the tiles: library icon + type */}
-      <div style={{ position: 'absolute', top: 1306, left: 0, right: 0, display: 'flex', justifyContent: 'center' }}>
+      <div style={{ position: 'absolute', top: 1346, left: 0, right: 0, display: 'flex', justifyContent: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 26px 6px 10px', borderRadius: 999, background: '#fff', boxShadow: '0 8px 20px rgba(60,0,15,0.25)' }}>
           <Img src={libIcon(TYPE_ICON[(u.type ?? '').toLowerCase()] ?? 'studio-room', iconBase)} style={{ width: 58, height: 58, objectFit: 'contain' }} />
           <span style={{ fontSize: 28, fontWeight: 700, color: t.ink }}>{typeLine}</span>
@@ -93,7 +81,7 @@ export const S7_StayCard: React.FC<StudioProps> = (p) => {
       </div>
 
       {/* specs + amenities row */}
-      <div style={{ position: 'absolute', top: 1410, left: M, right: M, display: 'flex', justifyContent: 'center', gap: 14 }}>
+      <div style={{ position: 'absolute', top: 1450, left: M, right: M, display: 'flex', justifyContent: 'center', gap: 14 }}>
         {specs.map((x, i) => {
           return (
             <div key={'s' + i} style={tile(t)}>
@@ -114,7 +102,7 @@ export const S7_StayCard: React.FC<StudioProps> = (p) => {
       </div>
 
       {/* footer, centred: "Download the" small + "Homesta app" · below: app icon next to the store marks (no price, no domain) */}
-      <div style={{ position: 'absolute', top: 1604, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+      <div style={{ position: 'absolute', top: 1636, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, lineHeight: 1 }}>
           <span style={{ fontSize: 22, fontWeight: 400, color: 'rgba(255,255,255,0.8)' }}>Download the</span>
           <span style={{ fontSize: 32, fontWeight: 600, color: '#fff' }}>Homesta app</span>

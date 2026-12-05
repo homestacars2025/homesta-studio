@@ -55,7 +55,7 @@ const tidy = (s: string, max = 30) => {
   return r.replace(/\s+(in|with|and|of|the|a|for|&)$/i, '');
 };
 
-const Card: React.FC<{ u: UnitProps; letter: 'A' | 'B'; x: number; t: ReturnType<typeof theme>; kind: string; iconBase?: string }> = ({ u, letter, x, t, kind, iconBase }) => {
+const Card: React.FC<{ u: UnitProps; letter: 'A' | 'B'; x: number; t: ReturnType<typeof theme>; kind: string; iconBase?: string; labelOverride?: string; iconOverride?: string; place?: string; hidePrice?: boolean }> = ({ u, letter, x, t, kind, iconBase, labelOverride, iconOverride, place, hidePrice }) => {
   const any = u as any;
   const ptype = (any.property_type as string | undefined) ?? kind;
   const hotelLike = HOTEL_LIKE.includes(ptype);
@@ -65,7 +65,7 @@ const Card: React.FC<{ u: UnitProps; letter: 'A' | 'B'; x: number; t: ReturnType
     u.specs?.bedrooms ? `${u.specs.bedrooms} bedroom${Number(u.specs.bedrooms) > 1 ? 's' : ''}` : null,
     u.specs?.guests ? `${u.specs.guests} guests` : null,
   ].filter(Boolean).join(' · ');
-  const label = TYPE_LABEL[kind] ?? (kind ? kind[0].toUpperCase() + kind.slice(1) : '');
+  const label = labelOverride ?? TYPE_LABEL[kind] ?? (kind ? kind[0].toUpperCase() + kind.slice(1) : '');
   const R = CARD_W / 2;
 
   return (
@@ -85,7 +85,8 @@ const Card: React.FC<{ u: UnitProps; letter: 'A' | 'B'; x: number; t: ReturnType
         {sub ? <div style={{ fontSize: 20, fontWeight: 400, color: t.mute, marginTop: 6, lineHeight: 1.2 }}>{sub}</div> : null}
         <div style={{ fontSize: 20, color: t.mute, marginTop: 10 }}>{facts}</div>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 14 }}>
-          {u.price_from_usd ? (
+          {place ? <span style={{ fontFamily: t.display, fontStyle: 'italic', fontWeight: 700, fontSize: 30, color: t.primary }}>{place}</span> : null}
+          {!hidePrice && u.price_from_usd ? (
             <>
               <span style={{ fontSize: 20, color: t.mute }}>from</span>
               <span style={{ fontSize: 36, fontWeight: 700, color: t.primary, letterSpacing: -0.5 }}>${Math.round(u.price_from_usd)}</span>
@@ -97,7 +98,7 @@ const Card: React.FC<{ u: UnitProps; letter: 'A' | 'B'; x: number; t: ReturnType
 
       {/* type, under the card: library icon + name */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginTop: 22 }}>
-        <Img src={libIcon(TYPE_ICON[kind] ?? 'studio-room', iconBase)} style={{ width: 76, height: 76, objectFit: 'contain' }} />
+        <Img src={libIcon(iconOverride ?? TYPE_ICON[kind] ?? 'studio-room', iconBase)} style={{ width: 76, height: 76, objectFit: 'contain' }} />
         <span style={{ fontSize: 38, fontWeight: 700, color: t.ink, letterSpacing: -0.5 }}>{label}</span>
       </div>
 
@@ -117,6 +118,13 @@ export const S6_ThisOrThatPoll: React.FC<StudioProps> = (p) => {
   const units = (p.units ?? []).slice(0, 2);
   const place = p.district?.name ?? p.city?.name ?? units[0]?.district ?? units[0]?.city ?? '';
   const showGuide = !!(p.params as any)?.show_poll_guide; // preview only
+  const pa = (p.params ?? {}) as any;
+  const headline = pa.headline as string | undefined;          // e.g. "Lake cabin or cave house?"
+  const labels = (pa.labels as string[] | undefined) ?? [];      // e.g. ["Lake cabin", "Cave house"]
+  const icons = (pa.icons as string[] | undefined) ?? [];
+  const places = (pa.places as string[] | undefined) ?? [];      // one place per card when the two stays are in different cities
+  const perPlace = places.length > 0;
+  const hidePrice = !!pa.hide_price;
 
   return (
     <AbsoluteFill style={{ background: '#FFFFFF', fontFamily: t.sans, color: t.ink }}>
@@ -130,14 +138,18 @@ export const S6_ThisOrThatPoll: React.FC<StudioProps> = (p) => {
         <div style={{ padding: '9px 26px', borderRadius: 999, background: t.primary }}>
           <span style={{ fontSize: 26, fontWeight: 600, color: '#fff', letterSpacing: 2, textTransform: 'uppercase' }}>This or that</span>
         </div>
-        <div style={{ fontSize: 56, lineHeight: 1, letterSpacing: -1 }}>
-          <span style={{ fontWeight: 700 }}>Which one </span><span style={{ fontWeight: 300 }}>would you book?</span>
-        </div>
-        {place ? <div style={{ fontFamily: t.display, fontStyle: 'italic', fontWeight: 700, fontSize: 46, lineHeight: 1, color: t.primary }}>{place}</div> : null}
+        {headline ? (
+          <div style={{ fontSize: 56, lineHeight: 1, letterSpacing: -1, fontWeight: 700 }}>{headline}</div>
+        ) : (
+          <div style={{ fontSize: 56, lineHeight: 1, letterSpacing: -1 }}>
+            <span style={{ fontWeight: 700 }}>Which one </span><span style={{ fontWeight: 300 }}>would you book?</span>
+          </div>
+        )}
+        {place && !perPlace ? <div style={{ fontFamily: t.display, fontStyle: 'italic', fontWeight: 700, fontSize: 46, lineHeight: 1, color: t.primary }}>{place}</div> : null}
       </div>
 
-      {units[0] ? <Card u={units[0]} letter="A" x={CARD_X[0]} t={t} kind={pair[0]} iconBase={(p.params as any)?.icon_base} /> : null}
-      {units[1] ? <Card u={units[1]} letter="B" x={CARD_X[1]} t={t} kind={pair[1]} iconBase={(p.params as any)?.icon_base} /> : null}
+      {units[0] ? <Card u={units[0]} letter="A" x={CARD_X[0]} t={t} kind={pair[0]} iconBase={(p.params as any)?.icon_base} labelOverride={labels[0]} iconOverride={icons[0]} place={places[0]} hidePrice={hidePrice} /> : null}
+      {units[1] ? <Card u={units[1]} letter="B" x={CARD_X[1]} t={t} kind={pair[1]} iconBase={(p.params as any)?.icon_base} labelOverride={labels[1]} iconOverride={icons[1]} place={places[1]} hidePrice={hidePrice} /> : null}
 
       {/* poll sticker slot: intentionally empty */}
       {showGuide ? (
